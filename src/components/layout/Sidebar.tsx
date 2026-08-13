@@ -35,6 +35,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { label: 'Register Faculty', href: '/faculty', icon: Users, badge: 'New', badgeColor: 'bg-indigo-500/20 text-indigo-300' },
   { label: 'Timetable Studio', href: '/timetable', icon: Calendar, badge: 'Live', badgeColor: 'bg-emerald-500/20 text-emerald-400' },
   { label: 'Emergency Coverage', href: '/absence', icon: AlertTriangle, badge: 'Disrupt -> Recover', badgeColor: 'bg-amber-500/20 text-amber-300' },
   { label: 'Workload Balancer', href: '/workload', icon: Scale },

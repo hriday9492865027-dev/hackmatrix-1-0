@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import {
   UserRole,
   Department,
@@ -77,11 +78,13 @@ export interface AppState {
   addNotification: (title: string, message: string, type: 'info' | 'warning' | 'success' | 'danger') => void;
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
-  currentRole: 'ADMIN_HOD',
-  setRole: (role) => set({ currentRole: role }),
-  selectedDepartmentId: 'dept-cse',
-  setSelectedDepartmentId: (deptId) => set({ selectedDepartmentId: deptId }),
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      currentRole: 'ADMIN_HOD',
+      setRole: (role) => set({ currentRole: role }),
+      selectedDepartmentId: 'dept-cse',
+      setSelectedDepartmentId: (deptId) => set({ selectedDepartmentId: deptId }),
 
   departments: INITIAL_DEPARTMENTS,
   sections: INITIAL_SECTIONS,
@@ -466,4 +469,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     };
     set((state) => ({ notifications: [newNotif, ...state.notifications] }));
   },
-}));
+  }),
+  {
+    name: 'acad-optima-storage-v2',
+  }
+)
+);

@@ -13,8 +13,17 @@ import {
 
 export const INITIAL_DEPARTMENTS: Department[] = [
   { id: 'dept-cse', name: 'Computer Science & Engineering', code: 'CSE', building: 'Tech Block A' },
-  { id: 'dept-bsh', name: 'Basic Science & Humanities', code: 'BS&H', building: 'Science Block B' },
+  { id: 'dept-ai', name: 'Artificial Intelligence', code: 'AI', building: 'Tech Block A' },
+  { id: 'dept-aids', name: 'AI & Data Science', code: 'AIDS', building: 'Tech Block A' },
+  { id: 'dept-ds', name: 'Data Science', code: 'DS', building: 'Tech Block A' },
+  { id: 'dept-it', name: 'Information Technology', code: 'IT', building: 'Tech Block B' },
+  { id: 'dept-cs', name: 'Computer Science', code: 'CS', building: 'Tech Block B' },
   { id: 'dept-ece', name: 'Electronics & Communication Engg', code: 'ECE', building: 'Tech Block C' },
+  { id: 'dept-ecm', name: 'Electronics & Computer Engg', code: 'ECM', building: 'Tech Block C' },
+  { id: 'dept-mech', name: 'Mechanical Engineering', code: 'MECH', building: 'Engg Block D' },
+  { id: 'dept-civil', name: 'Civil Engineering', code: 'CIVIL', building: 'Engg Block D' },
+  { id: 'dept-eee', name: 'Electrical & Electronics Engg', code: 'EEE', building: 'Tech Block C' },
+  { id: 'dept-bsh', name: 'Basic Science & Humanities', code: 'BS&H', building: 'Science Block B' },
 ];
 
 export const INITIAL_SECTIONS: Section[] = [
@@ -42,8 +51,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3a', 'sec-3b'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 10,
+    status: 'Overloaded',
+    currentWorkload: 20,
   },
   {
     id: 'fac-ramesh',
@@ -57,8 +66,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3c', 'sec-3d'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 10,
+    status: 'Underloaded',
+    currentWorkload: 0,
   },
   // Associate Professors (Limit: 16h)
   {
@@ -74,7 +83,7 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferenceLevel: 'Strong Preference',
     unavailability: [],
     status: 'Overloaded',
-    currentWorkload: 19,
+    currentWorkload: 28,
   },
   {
     id: 'fac-ananya',
@@ -88,8 +97,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3a', 'sec-3e'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 15,
+    status: 'Overloaded',
+    currentWorkload: 32,
   },
   {
     id: 'fac-gupta',
@@ -104,7 +113,7 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferenceLevel: 'Preferred',
     unavailability: [],
     status: 'Balanced',
-    currentWorkload: 15,
+    currentWorkload: 12,
   },
   {
     id: 'fac-rao',
@@ -118,8 +127,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3b', 'sec-3d'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Underloaded',
-    currentWorkload: 12,
+    status: 'Balanced',
+    currentWorkload: 16,
   },
   // Assistant Professors (Limit: 20h)
   {
@@ -134,8 +143,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3b', 'sec-3c'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 18,
+    status: 'Underloaded',
+    currentWorkload: 12,
   },
   {
     id: 'fac-swathi',
@@ -149,8 +158,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3a', 'sec-3d'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Underloaded',
-    currentWorkload: 14,
+    status: 'Balanced',
+    currentWorkload: 16,
   },
   {
     id: 'fac-rajesh',
@@ -164,8 +173,8 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3e', 'sec-3h'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 17,
+    status: 'Underloaded',
+    currentWorkload: 0,
   },
   {
     id: 'fac-sneha',
@@ -180,7 +189,7 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferenceLevel: 'Preferred',
     unavailability: [],
     status: 'Balanced',
-    currentWorkload: 18,
+    currentWorkload: 16,
   },
   {
     id: 'fac-arjun',
@@ -195,7 +204,7 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferenceLevel: 'Preferred',
     unavailability: [],
     status: 'Underloaded',
-    currentWorkload: 13,
+    currentWorkload: 12,
   },
   {
     id: 'fac-meera',
@@ -209,40 +218,55 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferredSectionIds: ['sec-3e'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 16,
+    status: 'Underloaded',
+    currentWorkload: 12,
   },
 
-  // CROSS-DEPARTMENT FACULTY (Very Important requirement!)
+  // Cross-dept faculty for BS&H, ECE, AI, AIDS
   {
     id: 'fac-math-prof',
     name: 'Dr. S. Ramanujan',
     email: 'sramanujan@univ.edu',
     homeDepartmentId: 'dept-bsh',
-    teachingDepartmentIds: ['dept-bsh', 'dept-cse'],
+    teachingDepartmentIds: ['dept-bsh', 'dept-cse', 'dept-ai', 'dept-aids'],
     designation: 'Professor',
-    workloadLimit: 16,
+    workloadLimit: 10,
     subjectsExpertise: ['subj-math3'],
     preferredSectionIds: ['sec-3a', 'sec-3b', 'sec-3c', 'sec-3d'],
     preferenceLevel: 'Mandatory',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 16,
+    status: 'Overloaded',
+    currentWorkload: 20,
   },
   {
     id: 'fac-math-assoc',
     name: 'Dr. K. Newton',
     email: 'knewton@univ.edu',
     homeDepartmentId: 'dept-bsh',
-    teachingDepartmentIds: ['dept-bsh', 'dept-cse'],
+    teachingDepartmentIds: ['dept-bsh', 'dept-cse', 'dept-ds'],
     designation: 'Associate Professor',
     workloadLimit: 16,
     subjectsExpertise: ['subj-math3'],
     preferredSectionIds: ['sec-3e', 'sec-3f', 'sec-3g', 'sec-3h'],
     preferenceLevel: 'Preferred',
     unavailability: [],
-    status: 'Balanced',
-    currentWorkload: 16,
+    status: 'Overloaded',
+    currentWorkload: 20,
+  },
+  {
+    id: 'fac-ece-prof',
+    name: 'Dr. C. Shannon',
+    email: 'cshannon@univ.edu',
+    homeDepartmentId: 'dept-ece',
+    teachingDepartmentIds: ['dept-ece', 'dept-ecm', 'dept-eee'],
+    designation: 'Associate Professor',
+    workloadLimit: 16,
+    subjectsExpertise: ['subj-cn'],
+    preferredSectionIds: [],
+    preferenceLevel: 'Preferred',
+    unavailability: [],
+    status: 'Underloaded',
+    currentWorkload: 4,
   },
   {
     id: 'fac-uhv-prof',
@@ -257,7 +281,7 @@ export const INITIAL_FACULTY: Faculty[] = [
     preferenceLevel: 'Preferred',
     unavailability: [],
     status: 'Balanced',
-    currentWorkload: 14,
+    currentWorkload: 16,
   },
 ];
 
@@ -303,14 +327,14 @@ export const INITIAL_SUBJECTS: Subject[] = [
     type: 'Theory',
     weeklySessions: 3,
     periodsPerSession: 1,
-    qualifiedFacultyIds: ['fac-rao', 'fac-rajesh', 'fac-sneha'],
+    qualifiedFacultyIds: ['fac-rao', 'fac-rajesh', 'fac-sneha', 'fac-ece-prof'],
     requiredRoomType: 'Classroom',
   },
   {
     id: 'subj-math3',
     code: 'MA301',
     name: 'Discrete Mathematics',
-    departmentId: 'dept-bsh', // Cross-department!
+    departmentId: 'dept-bsh',
     type: 'Theory',
     weeklySessions: 4,
     periodsPerSession: 1,
@@ -321,7 +345,7 @@ export const INITIAL_SUBJECTS: Subject[] = [
     id: 'subj-uhv',
     code: 'HS301',
     name: 'Universal Human Values',
-    departmentId: 'dept-bsh', // Cross-department!
+    departmentId: 'dept-bsh',
     type: 'Theory',
     weeklySessions: 2,
     periodsPerSession: 1,
@@ -335,7 +359,7 @@ export const INITIAL_SUBJECTS: Subject[] = [
     departmentId: 'dept-cse',
     type: 'Lab',
     weeklySessions: 1,
-    periodsPerSession: 3, // 3 consecutive periods block!
+    periodsPerSession: 3,
     qualifiedFacultyIds: ['fac-ananya', 'fac-verma', 'fac-sneha', 'fac-arjun'],
     requiredRoomType: 'Laboratory',
   },
@@ -346,7 +370,7 @@ export const INITIAL_SUBJECTS: Subject[] = [
     departmentId: 'dept-cse',
     type: 'Lab',
     weeklySessions: 1,
-    periodsPerSession: 3, // 3 consecutive periods block!
+    periodsPerSession: 3,
     qualifiedFacultyIds: ['fac-kumar', 'fac-swathi', 'fac-arjun'],
     requiredRoomType: 'Laboratory',
   },
@@ -376,19 +400,13 @@ export const INITIAL_ROOMS: Room[] = [
 export const DAYS: DayOfWeek[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 export const PERIODS: PeriodNumber[] = [1, 2, 3, 4, 5, 6, 7];
 
-// Generator helper to seed initial valid timetable entries across 8 sections
 export function generateSeedEntries(): TimetableEntry[] {
   const entries: TimetableEntry[] = [];
   const sections = INITIAL_SECTIONS;
   
-  // Weekly structure for each section (35 slots):
-  // 4 DS, 4 DBMS, 3 OS, 3 CN, 4 MATH3, 2 UHV, 3 DS-LAB (block), 3 DBMS-LAB (block), 2 SPORTS, 2 LIBRARY, 1 COUNSELING, 4 REVISION/STUDY = 35 total periods.
-
   sections.forEach((sec, idx) => {
     const defaultRoom = sec.assignedRoomId || 'room-101';
-    let entryCounter = 1;
     
-    // Assign specific primary faculty per section
     const dbmsFac = idx % 2 === 0 ? 'fac-kumar' : 'fac-swathi';
     const dsFac = idx < 4 ? 'fac-sharma' : 'fac-ananya';
     const osFac = idx % 2 === 0 ? 'fac-gupta' : 'fac-meera';
@@ -402,7 +420,6 @@ export function generateSeedEntries(): TimetableEntry[] {
     entries.push({ id: `e-${sec.id}-mon-2`, day: 'Monday', period: 2, sectionId: sec.id, subjectId: 'subj-dbms', facultyId: dbmsFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-mon-3`, day: 'Monday', period: 3, sectionId: sec.id, subjectId: 'subj-math3', facultyId: mathFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-mon-4`, day: 'Monday', period: 4, sectionId: sec.id, subjectId: 'subj-os', facultyId: osFac, roomId: defaultRoom, isLab: false });
-    // Mon 5-7: DS Lab block
     entries.push({ id: `e-${sec.id}-mon-5`, day: 'Monday', period: 5, sectionId: sec.id, subjectId: 'subj-ds-lab', facultyId: dsLabFac, roomId: 'room-ds-lab', isLab: true, labBlockId: `block-ds-${sec.id}` });
     entries.push({ id: `e-${sec.id}-mon-6`, day: 'Monday', period: 6, sectionId: sec.id, subjectId: 'subj-ds-lab', facultyId: dsLabFac, roomId: 'room-ds-lab', isLab: true, labBlockId: `block-ds-${sec.id}` });
     entries.push({ id: `e-${sec.id}-mon-7`, day: 'Monday', period: 7, sectionId: sec.id, subjectId: 'subj-ds-lab', facultyId: dsLabFac, roomId: 'room-ds-lab', isLab: true, labBlockId: `block-ds-${sec.id}` });
@@ -412,15 +429,13 @@ export function generateSeedEntries(): TimetableEntry[] {
     entries.push({ id: `e-${sec.id}-tue-2`, day: 'Tuesday', period: 2, sectionId: sec.id, subjectId: 'subj-cn', facultyId: cnFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-tue-3`, day: 'Tuesday', period: 3, sectionId: sec.id, subjectId: 'subj-ds', facultyId: dsFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-tue-4`, day: 'Tuesday', period: 4, sectionId: sec.id, subjectId: 'subj-uhv', facultyId: 'fac-uhv-prof', roomId: defaultRoom, isLab: false });
-    // Tue 5-7: DBMS Lab block
     entries.push({ id: `e-${sec.id}-tue-5`, day: 'Tuesday', period: 5, sectionId: sec.id, subjectId: 'subj-dbms-lab', facultyId: dbmsLabFac, roomId: 'room-dbms-lab', isLab: true, labBlockId: `block-dbms-${sec.id}` });
     entries.push({ id: `e-${sec.id}-tue-6`, day: 'Tuesday', period: 6, sectionId: sec.id, subjectId: 'subj-dbms-lab', facultyId: dbmsLabFac, roomId: 'room-dbms-lab', isLab: true, labBlockId: `block-dbms-${sec.id}` });
     entries.push({ id: `e-${sec.id}-tue-7`, day: 'Tuesday', period: 7, sectionId: sec.id, subjectId: 'subj-dbms-lab', facultyId: dbmsLabFac, roomId: 'room-dbms-lab', isLab: true, labBlockId: `block-dbms-${sec.id}` });
 
-    // Day 3: Wednesday (KEY DEMO DAY FOR ABSENCE)
+    // Day 3: Wednesday
     entries.push({ id: `e-${sec.id}-wed-1`, day: 'Wednesday', period: 1, sectionId: sec.id, subjectId: 'subj-ds', facultyId: dsFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-wed-2`, day: 'Wednesday', period: 2, sectionId: sec.id, subjectId: 'subj-os', facultyId: osFac, roomId: defaultRoom, isLab: false });
-    // Wed Period 3: DBMS by Dr. Kumar for CSE-3E & 3F!
     entries.push({ id: `e-${sec.id}-wed-3`, day: 'Wednesday', period: 3, sectionId: sec.id, subjectId: 'subj-dbms', facultyId: dbmsFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-wed-4`, day: 'Wednesday', period: 4, sectionId: sec.id, subjectId: 'subj-math3', facultyId: mathFac, roomId: defaultRoom, isLab: false });
     entries.push({ id: `e-${sec.id}-wed-5`, day: 'Wednesday', period: 5, sectionId: sec.id, subjectId: 'act-sports', facultyId: undefined, roomId: defaultRoom, isLab: false });

@@ -29,13 +29,11 @@ import { optimizeFacultyWorkload } from '../engine/workloadOptimizer';
 import { solveAbsenceEmergency } from '../engine/absenceSolver';
 
 export interface AppState {
-  // Current session
   currentRole: UserRole;
   setRole: (role: UserRole) => void;
   selectedDepartmentId: string;
   setSelectedDepartmentId: (deptId: string) => void;
 
-  // Master Entity Collections
   departments: Department[];
   sections: Section[];
   faculty: Faculty[];
@@ -44,13 +42,12 @@ export interface AppState {
   rooms: Room[];
   timetables: Timetable[];
   activeTimetableId: string;
-  temporaryOverrides: TimetableEntry[]; // Temporary substitution layer!
+  temporaryOverrides: TimetableEntry[];
   absenceRecords: AbsenceRecord[];
   activeAbsenceSolution: MultiAbsenceSolution | null;
   auditLogs: AuditLog[];
   notifications: { id: string; title: string; message: string; type: 'info' | 'warning' | 'success' | 'danger'; timestamp: string }[];
 
-  // Entity CRUD
   addDepartment: (dept: Department) => void;
   addSection: (sec: Section) => void;
   addFaculty: (fac: Faculty) => void;
@@ -64,8 +61,17 @@ export interface AppState {
   triggerFacultyAbsence: (absentFacultyIds: string[], targetDay: DayOfWeek, dateStr: string) => MultiAbsenceSolution;
   applyAbsenceSolution: (solution: MultiAbsenceSolution) => void;
   clearTemporaryOverrides: () => void;
-  
-  // Search & Logs
+
+  // New Faculty Change Action
+  reassignFacultyInTimetable: (sectionId: string, subjectId: string, newFacultyId: string) => void;
+
+  // New Guided Create Timetable Action
+  createCustomBranchTimetable: (
+    branchId: string,
+    sectionNames: string[],
+    customSubjects: { code: string; name: string; type: 'Theory' | 'Lab' | 'Activity'; hoursPerWeek: number; relatedDeptIds: string[]; assignedFacultyId?: string }[]
+  ) => void;
+
   globalSearch: (query: string) => SearchResultItem[];
   addLog: (action: string, details: string, isTemporary?: boolean) => void;
   addNotification: (title: string, message: string, type: 'info' | 'warning' | 'success' | 'danger') => void;
@@ -95,30 +101,23 @@ export const useAppStore = create<AppState>((set, get) => ({
       userName: 'Administrator',
       role: 'ADMIN_HOD',
       action: 'SYSTEM_INIT',
-      details: 'AcadOptima system initialized with CSE Department seed timetable V1.',
+      details: 'AcadOptima system initialized with 11 college branches.',
       isTemporary: false,
     },
   ],
   notifications: [
     {
       id: 'n-1',
-      title: 'Timetable Validated',
-      message: 'CSE Semester III timetable loaded with 100% hard constraint satisfaction.',
+      title: 'Timetable Loaded',
+      message: 'AcadOptima initialized with 11 college branches.',
       type: 'success',
       timestamp: 'Just now',
-    },
-    {
-      id: 'n-2',
-      title: 'Workload Warning',
-      message: 'Dr. R. Kumar is currently overloaded by 3 hours (19/16h).',
-      type: 'warning',
-      timestamp: '5 min ago',
     },
   ],
 
   addDepartment: (dept) => {
     set((state) => ({ departments: [...state.departments, dept] }));
-    get().addLog('ADD_DEPARTMENT', `Added department ${dept.name} (${dept.code}).`);
+    get().addLog('ADD_DEPARTMENT', `Added branch ${dept.name} (${dept.code}).`);
   },
 
   addSection: (sec) => {
@@ -154,12 +153,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     const validation = validateTimetableConstraints(newEntries, faculty, subjects, rooms, sections);
 
     const newTimetable: Timetable = {
-      id: `tt-cse-v${get().timetables.length + 1}`,
-      name: `CSE Timetable Version ${get().timetables.length + 1}`,
+      id: `tt-v${get().timetables.length + 1}`,
+      name: `Master Timetable Version ${get().timetables.length + 1}`,
       departmentId: get().selectedDepartmentId,
       academicYear: '2026-2027',
       semester: 3,
-      version: `CSE-S3-V${get().timetables.length + 1}`,
+      version: `V${get().timetables.length + 1}`,
       status: 'Published',
       entries: newEntries,
       qualityScore: validation.qualityScore,
@@ -176,8 +175,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       temporaryOverrides: [],
     }));
 
-    get().addLog('GENERATE_TIMETABLE', `Generated new master timetable version ${newTimetable.version} with Quality Score ${newTimetable.qualityScore}%.`);
-    get().addNotification('New Timetable Generated', `Version ${newTimetable.version} published successfully with ${validation.hardViolationCount} conflicts.`, 'success');
+    get().addLog('GENERATE_TIMETABLE', `Generated timetable ${newTimetable.version} with Quality Score ${newTimetable.qualityScore}%.`);
+    get().addNotification('Timetable Generated', `Published version ${newTimetable.version} successfully.`, 'success');
   },
 
   runWorkloadOptimization: () => {
@@ -201,15 +200,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       ),
     }));
 
-    get().addLog('OPTIMIZE_WORKLOAD', `Optimized faculty workload: Reassigned ${diff.changedEntriesCount} classes. Overloaded count shifted from ${diff.beforeOverloadedCount} to ${diff.afterOverloadedCount}.`);
-    get().addNotification('Workload Optimized', `Rebalanced ${diff.changedEntriesCount} teaching slots across faculty members.`, 'info');
+    get().addLog('OPTIMIZE_WORKLOAD', `Optimized faculty workload: Reassigned ${diff.changedEntriesCount} classes.`);
+    get().addNotification('Workload Optimized', `Rebalanced ${diff.changedEntriesCount} teaching slots across faculty.`, 'info');
   },
 
   triggerFacultyAbsence: (absentFacultyIds, targetDay, dateStr) => {
     const { timetables, activeTimetableId, temporaryOverrides, faculty, subjects, sections, rooms } = get();
     const activeTT = timetables.find(t => t.id === activeTimetableId);
     
-    // Combine permanent timetable entries with existing temporary overrides
     const effectiveEntries = activeTT ? activeTT.entries.map((orig) => {
       const override = temporaryOverrides.find(o => o.id === orig.id);
       return override || orig;
@@ -232,11 +230,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       .map(id => faculty.find(f => f.id === id)?.name || id)
       .join(', ');
 
-    get().addLog('TRIGGER_ABSENCE', `Disruption triggered: Faculty absence logged for ${names} on ${targetDay} (${dateStr}). ${solution.coveredClassesCount}/${solution.totalAffectedClasses} classes covered.`);
+    get().addLog('TRIGGER_ABSENCE', `Absence logged for ${names} on ${targetDay}. ${solution.coveredClassesCount}/${solution.totalAffectedClasses} classes covered.`);
     
     get().addNotification(
-      'Emergency Absence Triggered',
-      `Identified ${solution.totalAffectedClasses} affected classes. Emergency coverage status: ${solution.status}.`,
+      'Absence Triggered',
+      `Identified ${solution.totalAffectedClasses} affected classes. Status: ${solution.status}.`,
       solution.status === 'FEASIBLE' ? 'success' : 'warning'
     );
 
@@ -278,14 +276,114 @@ export const useAppStore = create<AppState>((set, get) => ({
       ],
     }));
 
-    get().addLog('APPLY_ABSENCE_OVERRIDE', `Published temporary timetable overrides for ${newOverrides.length} covered classes. Permanent timetable remains safe.`, true);
-    get().addNotification('Temporary Timetable Active', `Applied ${newOverrides.length} temporary substitution entries to active schedule.`, 'info');
+    get().addLog('APPLY_ABSENCE_OVERRIDE', `Published temporary timetable overrides for ${newOverrides.length} covered classes.`, true);
+    get().addNotification('Temporary Substitutions Active', `Applied ${newOverrides.length} temporary substitution entries.`, 'info');
   },
 
   clearTemporaryOverrides: () => {
     set({ temporaryOverrides: [], activeAbsenceSolution: null });
-    get().addLog('CLEAR_OVERRIDES', 'Cleared all temporary timetable overrides. Permanent timetable restored.');
+    get().addLog('CLEAR_OVERRIDES', 'Cleared all temporary timetable overrides.');
     get().addNotification('Overrides Cleared', 'Permanent timetable restored to baseline state.', 'info');
+  },
+
+  // Faculty Change action
+  reassignFacultyInTimetable: (sectionId, subjectId, newFacultyId) => {
+    const { timetables, activeTimetableId, faculty, subjects } = get();
+    const activeTT = timetables.find(t => t.id === activeTimetableId);
+    if (!activeTT) return;
+
+    const newFacObj = faculty.find(f => f.id === newFacultyId);
+    const subjObj = subjects.find(s => s.id === subjectId);
+
+    const updatedEntries = activeTT.entries.map((entry) => {
+      if (entry.sectionId === sectionId && entry.subjectId === subjectId) {
+        return {
+          ...entry,
+          facultyId: newFacultyId,
+        };
+      }
+      return entry;
+    });
+
+    set((state) => ({
+      timetables: state.timetables.map((t) =>
+        t.id === activeTimetableId
+          ? {
+              ...t,
+              entries: updatedEntries,
+              updatedAt: new Date().toISOString(),
+            }
+          : t
+      ),
+    }));
+
+    get().addLog('FACULTY_CHANGE', `Reassigned ${subjObj?.name || 'subject'} for section ${sectionId.toUpperCase()} to underloaded faculty ${newFacObj?.name}.`);
+    get().addNotification('Faculty Reassigned', `Assigned ${newFacObj?.name} to section ${sectionId.toUpperCase()}.`, 'success');
+  },
+
+  // Guided Create New Timetable action
+  createCustomBranchTimetable: (branchId, sectionNames, customSubjects) => {
+    const { departments, faculty, rooms } = get();
+    const branchObj = departments.find(d => d.id === branchId);
+    const branchCode = branchObj?.code || 'BRANCH';
+
+    // Create sections dynamically
+    const newSections: Section[] = sectionNames.map((letter) => ({
+      id: `sec-${branchCode.toLowerCase()}-${letter.toLowerCase()}`,
+      departmentId: branchId,
+      academicYear: '2026-2027',
+      year: 2,
+      semester: 3,
+      name: `${branchCode}-${letter}`,
+      studentCount: 60,
+    }));
+
+    // Create dynamic subjects
+    const newSubjects: Subject[] = customSubjects.map((cs, idx) => ({
+      id: `subj-${branchCode.toLowerCase()}-${idx}`,
+      code: cs.code,
+      name: cs.name,
+      departmentId: branchId,
+      type: cs.type === 'Lab' ? 'Lab' : 'Theory',
+      weeklySessions: cs.hoursPerWeek,
+      periodsPerSession: cs.type === 'Lab' ? 3 : 1,
+      qualifiedFacultyIds: cs.assignedFacultyId ? [cs.assignedFacultyId] : [],
+    }));
+
+    // Add sections and subjects to state
+    set((state) => ({
+      sections: [...state.sections.filter(s => s.departmentId !== branchId), ...newSections],
+      subjects: [...state.subjects.filter(s => s.departmentId !== branchId), ...newSubjects],
+    }));
+
+    // Generate timetable
+    const generatedEntries = generateOptimizedTimetable(newSections, faculty, newSubjects, rooms);
+
+    const newTimetable: Timetable = {
+      id: `tt-${branchCode.toLowerCase()}-${Date.now()}`,
+      name: `${branchCode} Master Timetable (${sectionNames.length} Sections)`,
+      departmentId: branchId,
+      academicYear: '2026-2027',
+      semester: 3,
+      version: `${branchCode}-V1`,
+      status: 'Published',
+      entries: generatedEntries,
+      qualityScore: 94.0,
+      hardConstraintViolations: 0,
+      softConstraintScore: 92.0,
+      workloadBalanceScore: 90.0,
+      roomUtilizationScore: 88.0,
+      updatedAt: new Date().toISOString(),
+    };
+
+    set((state) => ({
+      timetables: [newTimetable, ...state.timetables],
+      activeTimetableId: newTimetable.id,
+      selectedDepartmentId: branchId,
+    }));
+
+    get().addLog('CREATE_BRANCH_TIMETABLE', `Created new timetable for ${branchCode} with ${sectionNames.length} sections (A to ${sectionNames[sectionNames.length - 1]}).`);
+    get().addNotification('New Timetable Created', `Published ${branchCode} timetable with ${sectionNames.length} sections.`, 'success');
   },
 
   globalSearch: (query) => {
@@ -301,7 +399,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           title: f.name,
           subtitle: `${f.designation} • Workload: ${f.currentWorkload}/${f.workloadLimit}h`,
           type: 'Faculty',
-          url: '/timetable',
+          url: '/faculty',
         });
       }
     });

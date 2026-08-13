@@ -77,54 +77,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Executive Hero Banner */}
-      <div className="glass-card p-6 rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900/90 to-indigo-950/40 relative overflow-hidden shadow-2xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 z-10 relative">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 text-xs font-extrabold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Hackathon Showcase Ready
-              </span>
-              <span className="text-xs font-semibold text-slate-400">College Academic Platform</span>
-            </div>
-
-            <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight">
-              AcadOptima Scheduling & Branch Workload Engine
-            </h1>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Core Innovation Cycle: <strong className="text-indigo-300">Generate → Optimize → Disrupt → Recover → Explain</strong>. Enforcing strict workload limits: Professor (10h), Associate Professor (16h), Assistant Professor (20h).
-            </p>
-          </div>
-
-          {/* Quick Demo Triggers */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              href="/faculty"
-              className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-600/20 flex items-center gap-2 transition-all active:scale-95"
-            >
-              <Users className="w-4 h-4" />
-              Register Faculty
-            </Link>
-
-            <button
-              onClick={handleDemoDisruption}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 flex items-center gap-2 transition-all active:scale-95"
-            >
-              <AlertTriangle className="w-4 h-4" />
-              Demo: Dr. Kumar Absence
-            </button>
-
-            <button
-              onClick={runWorkloadOptimization}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition-all active:scale-95"
-            >
-              <Scale className="w-4 h-4" />
-              Re-Optimize Workload
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* BRANCH-WISE WORKLOAD STATUS SECTION (Requirement 1) */}
       <div className="space-y-3">

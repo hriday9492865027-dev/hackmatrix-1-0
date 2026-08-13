@@ -95,22 +95,7 @@ export default function DashboardPage() {
           Configure branches, register faculty, and automatically generate optimized timetables. Get balanced workload reports and absence management in seconds.
         </p>
 
-        {/* Server/Branch Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
-          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
-            Branch 1
-          </button>
-          <button className="px-5 py-2.5 rounded-full bg-[#2a2e4a] text-white text-sm font-semibold border border-green-500/40 shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)] flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]"></span>
-            Active Branch
-          </button>
-          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
-            Branch 3
-          </button>
-          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
-            Branch 4
-          </button>
-        </div>
+
       </div>
 
       {/* BRANCH-WISE WORKLOAD STATUS SECTION (Requirement 1) */}

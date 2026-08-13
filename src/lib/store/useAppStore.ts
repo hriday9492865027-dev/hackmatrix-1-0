@@ -22,7 +22,7 @@ import {
   INITIAL_SUBJECTS,
   INITIAL_ACTIVITIES,
   INITIAL_ROOMS,
-  INITIAL_TIMETABLE,
+  INITIAL_TIMETABLES,
 } from '../data/seedData';
 import { validateTimetableConstraints, generateOptimizedTimetable } from '../engine/constraintSolver';
 import { optimizeFacultyWorkload } from '../engine/workloadOptimizer';
@@ -89,8 +89,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   subjects: INITIAL_SUBJECTS,
   activities: INITIAL_ACTIVITIES,
   rooms: INITIAL_ROOMS,
-  timetables: [INITIAL_TIMETABLE],
-  activeTimetableId: 'tt-cse-s3-v1',
+  timetables: INITIAL_TIMETABLES,
+  activeTimetableId: '',
   temporaryOverrides: [],
   absenceRecords: [],
   activeAbsenceSolution: null,
@@ -108,9 +108,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   notifications: [
     {
       id: 'n-1',
-      title: 'Timetable Loaded',
-      message: 'AcadOptima initialized with 11 college branches.',
-      type: 'success',
+      title: 'System Ready',
+      message: 'AcadOptima initialized. Please enter data to begin.',
+      type: 'info',
       timestamp: 'Just now',
     },
   ],

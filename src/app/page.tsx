@@ -41,7 +41,13 @@ export default function DashboardPage() {
   } = useAppStore();
 
   const activeTT = timetables.find(t => t.id === activeTimetableId) || timetables[0];
-  const overallWorkload = analyzeWorkload(activeTT.entries, faculty);
+  const overallWorkload = activeTT ? analyzeWorkload(activeTT.entries, faculty) : { 
+    facultyWorkload: [], 
+    overloadedCount: 0, 
+    balancedCount: 0, 
+    underloadedCount: 0, 
+    totalAssignedHours: 0 
+  };
 
   // Compute workload statistics grouped by branch / department
   const branchWorkloadStats = departments.map((dept) => {
@@ -76,7 +82,36 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
+      {/* NEW HERO SECTION */}
+      <div className="flex flex-col items-center text-center justify-center py-10 space-y-6">
+        <h1 className="text-5xl md:text-6xl font-black text-white tracking-tight drop-shadow-md">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-indigo-400 to-cyan-400">
+            AcadOptima Scheduling
+          </span>{' '}
+          Model
+        </h1>
+        <p className="text-slate-300 max-w-2xl text-lg font-medium leading-relaxed drop-shadow-sm">
+          Configure branches, register faculty, and automatically generate optimized timetables. Get balanced workload reports and absence management in seconds.
+        </p>
+
+        {/* Server/Branch Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
+          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
+            Branch 1
+          </button>
+          <button className="px-5 py-2.5 rounded-full bg-[#2a2e4a] text-white text-sm font-semibold border border-green-500/40 shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)] flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]"></span>
+            Active Branch
+          </button>
+          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
+            Branch 3
+          </button>
+          <button className="px-5 py-2.5 rounded-full bg-[#20233b]/80 text-slate-300 text-sm font-semibold border border-white/5 hover:bg-[#2a2e4a] transition-colors">
+            Branch 4
+          </button>
+        </div>
+      </div>
 
       {/* BRANCH-WISE WORKLOAD STATUS SECTION (Requirement 1) */}
       <div className="space-y-3">
@@ -140,7 +175,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 space-y-1">
           <div className="text-[11px] text-slate-400 font-semibold">Quality Score</div>
-          <div className="text-xl font-black text-emerald-400">{activeTT.qualityScore}%</div>
+          <div className="text-xl font-black text-emerald-400">{activeTT?.qualityScore || 0}%</div>
           <div className="text-[10px] text-slate-500">100% Hard Valid</div>
         </div>
 

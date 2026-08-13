@@ -27,7 +27,7 @@ export default function RegisterFacultyPage() {
   const [designation, setDesignation] = useState<Designation>('Assistant Professor');
 
   const activeTT = timetables.find(t => t.id === activeTimetableId) || timetables[0];
-  const workloadAnalysis = analyzeWorkload(activeTT.entries, faculty);
+  const workloadAnalysis = activeTT ? analyzeWorkload(activeTT.entries, faculty) : { facultyWorkload: [], overloadedCount: 0, balancedCount: 0, underloadedCount: 0, totalAssignedHours: 0 };
 
   // Map faculty workload to lookup
   const facultyWorkloadLookup = new Map(

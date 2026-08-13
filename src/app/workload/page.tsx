@@ -10,7 +10,7 @@ export default function WorkloadPage() {
   const { timetables, activeTimetableId, faculty, subjects, runWorkloadOptimization } = useAppStore();
   const activeTT = timetables.find(t => t.id === activeTimetableId) || timetables[0];
 
-  const workloadData = analyzeWorkload(activeTT.entries, faculty);
+  const workloadData = activeTT ? analyzeWorkload(activeTT.entries, faculty) : { facultyWorkload: [], overloadedCount: 0, balancedCount: 0, underloadedCount: 0, totalAssignedHours: 0 };
   const [lastDiff, setLastDiff] = useState<OptimizationDiff | null>(null);
 
   const handleOptimize = () => {

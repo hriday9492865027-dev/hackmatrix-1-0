@@ -134,7 +134,7 @@ export default function TimetableStudioPage() {
   const [wizSelectedFacultyDepts, setWizSelectedFacultyDepts] = useState<string[]>(['dept-cse', 'dept-bsh']);
 
   const activeTT = timetables.find(t => t.id === activeTimetableId) || timetables[0];
-  const workloadAnalysis = analyzeWorkload(activeTT.entries, faculty);
+  const workloadAnalysis = activeTT ? analyzeWorkload(activeTT.entries, faculty) : { facultyWorkload: [], overloadedCount: 0, balancedCount: 0, underloadedCount: 0, totalAssignedHours: 0 };
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   const wizardSectionLabels = alphabet.slice(0, wizSectionCount);
 

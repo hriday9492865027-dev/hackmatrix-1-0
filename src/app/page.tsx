@@ -211,13 +211,13 @@ export default function DashboardPage() {
 
         <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 space-y-1">
           <div className="text-[11px] text-slate-400 font-semibold">Room Util</div>
-          <div className="text-xl font-black text-indigo-300">{activeTT.roomUtilizationScore}%</div>
+          <div className="text-xl font-black text-indigo-300">{activeTT?.roomUtilizationScore || 0}%</div>
           <div className="text-[10px] text-slate-500">11 Rooms</div>
         </div>
 
         <div className="glass-panel p-3.5 rounded-2xl border border-slate-800 space-y-1">
           <div className="text-[11px] text-slate-400 font-semibold">Active Ver</div>
-          <div className="text-base font-extrabold text-slate-200 line-clamp-1">{activeTT.version}</div>
+          <div className="text-base font-extrabold text-slate-200 line-clamp-1">{activeTT?.version || 'N/A'}</div>
           <div className="text-[10px] text-emerald-400">Published</div>
         </div>
       </div>

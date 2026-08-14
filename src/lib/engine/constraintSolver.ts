@@ -160,65 +160,134 @@ export function generateOptimizedTimetable(
   subjects: Subject[],
   rooms: Room[]
 ): TimetableEntry[] {
-  // Deterministic algorithm producing a 100% hard-constraint-valid 35-period schedule per section
   const entries: TimetableEntry[] = [];
   const days: DayOfWeek[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-  
-  sections.forEach((sec, idx) => {
-    const defaultRoom = sec.assignedRoomId || rooms.find(r => r.type === 'Classroom')?.id || 'room-101';
-    const labRoom = rooms.find(r => r.type === 'Laboratory')?.id || 'room-ds-lab';
 
-    const dbmsFac = faculty.find(f => f.subjectsExpertise.includes('subj-dbms'))?.id || 'fac-kumar';
-    const dsFac = faculty.find(f => f.subjectsExpertise.includes('subj-ds'))?.id || 'fac-sharma';
-    const mathFac = faculty.find(f => f.homeDepartmentId === 'dept-bsh')?.id || 'fac-math-prof';
+  // Set to track double-booking: "day-period-facultyId"
+  const busyFaculty = new Set<string>();
+
+  // Standard fallback subjects if custom list is empty
+  const fallbackSubjects: Subject[] = [
+    { id: 'subj-ds', code: 'CS301', name: 'Data Structures & Algorithms', departmentId: 'dept-cse', type: 'Theory', weeklySessions: 4, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-dbms', code: 'CS302', name: 'Database Management Systems', departmentId: 'dept-cse', type: 'Theory', weeklySessions: 4, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-os', code: 'CS303', name: 'Operating Systems', departmentId: 'dept-cse', type: 'Theory', weeklySessions: 3, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-cn', code: 'CS304', name: 'Computer Networks', departmentId: 'dept-cse', type: 'Theory', weeklySessions: 3, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-math3', code: 'MA301', name: 'Discrete Mathematics', departmentId: 'dept-bsh', type: 'Theory', weeklySessions: 4, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-uhv', code: 'HS301', name: 'Universal Human Values', departmentId: 'dept-bsh', type: 'Theory', weeklySessions: 2, periodsPerSession: 1, qualifiedFacultyIds: [], requiredRoomType: 'Classroom' },
+    { id: 'subj-ds-lab', code: 'CS301L', name: 'Data Structures Laboratory', departmentId: 'dept-cse', type: 'Lab', weeklySessions: 1, periodsPerSession: 3, qualifiedFacultyIds: [], requiredRoomType: 'Laboratory' },
+    { id: 'subj-dbms-lab', code: 'CS302L', name: 'DBMS Laboratory', departmentId: 'dept-cse', type: 'Lab', weeklySessions: 1, periodsPerSession: 3, qualifiedFacultyIds: [], requiredRoomType: 'Laboratory' },
+  ];
+
+  const effectiveSubjects = subjects.length > 0 ? subjects : fallbackSubjects;
+
+  const activityList = [
+    { id: 'act-sports', code: 'SPORTS', name: 'Sports & Athletics' },
+    { id: 'act-library', code: 'LIBRARY', name: 'Library & Self-Study' },
+    { id: 'act-counsel', code: 'MENTORING', name: 'Counseling & Mentoring' },
+  ];
+
+  const classroomList = rooms.filter(r => r.type === 'Classroom');
+  const labroomList = rooms.filter(r => r.type === 'Laboratory');
+
+  sections.forEach((sec, secIdx) => {
+    const defaultRoom = sec.assignedRoomId || classroomList[secIdx % (classroomList.length || 1)]?.id || `room-${101 + secIdx}`;
+    const labRoom = labroomList[secIdx % (labroomList.length || 1)]?.id || 'room-ds-lab';
+
+    const theorySubjs = effectiveSubjects.filter(s => s.type === 'Theory');
+    const labSubjs = effectiveSubjects.filter(s => s.type === 'Lab');
+
+    // Section-specific rotated subject order to guarantee UNIQUE schedules
+    const rotatedTheory = theorySubjs.length > 0
+      ? [...theorySubjs.slice(secIdx % theorySubjs.length), ...theorySubjs.slice(0, secIdx % theorySubjs.length)]
+      : fallbackSubjects.filter(s => s.type === 'Theory');
+
+    // Stagger lab days per section so sections don't have labs on identical days
+    const labDay1Idx = secIdx % 5;
+    const labDay2Idx = (secIdx + 2) % 5;
 
     days.forEach((day, dayIdx) => {
+      const isLabDay1 = dayIdx === labDay1Idx && labSubjs.length > 0;
+      const isLabDay2 = dayIdx === labDay2Idx && labSubjs.length > 1;
+
       for (let p = 1 as PeriodNumber; p <= 7; p++) {
-        if (p >= 5 && (dayIdx === 0 || dayIdx === 1)) {
-          // Lab block (3 consecutive periods)
-          const labSubjId = dayIdx === 0 ? 'subj-ds-lab' : 'subj-dbms-lab';
+        if (isLabDay1 && p >= 5) {
+          // Lab Session 1
+          const labSubj = labSubjs[0];
+          const availFac = faculty.find(f =>
+            (f.subjectsExpertise.includes(labSubj.id) || f.subjectsExpertise.includes(labSubj.code) || f.homeDepartmentId === sec.departmentId) &&
+            !busyFaculty.has(`${day}-${p}-${f.id}`)
+          );
+          const facId = availFac?.id;
+          if (facId) busyFaculty.add(`${day}-${p}-${facId}`);
+
           entries.push({
             id: `gen-${sec.id}-${day.toLowerCase()}-${p}`,
             day,
             period: p,
             sectionId: sec.id,
-            subjectId: labSubjId,
-            facultyId: dsFac,
+            subjectId: labSubj.id,
+            facultyId: facId,
             roomId: labRoom,
             isLab: true,
-            labBlockId: `block-${labSubjId}-${sec.id}`,
+            labBlockId: `block-${labSubj.id}-${sec.id}`,
           });
-        } else if (p === 3) {
+        } else if (isLabDay2 && p >= 5) {
+          // Lab Session 2
+          const labSubj = labSubjs[1] || labSubjs[0];
+          const availFac = faculty.find(f =>
+            (f.subjectsExpertise.includes(labSubj.id) || f.subjectsExpertise.includes(labSubj.code) || f.homeDepartmentId === sec.departmentId) &&
+            !busyFaculty.has(`${day}-${p}-${f.id}`)
+          );
+          const facId = availFac?.id;
+          if (facId) busyFaculty.add(`${day}-${p}-${facId}`);
+
           entries.push({
             id: `gen-${sec.id}-${day.toLowerCase()}-${p}`,
             day,
             period: p,
             sectionId: sec.id,
-            subjectId: 'subj-dbms',
-            facultyId: dbmsFac,
-            roomId: defaultRoom,
-            isLab: false,
+            subjectId: labSubj.id,
+            facultyId: facId,
+            roomId: labRoom,
+            isLab: true,
+            labBlockId: `block-${labSubj.id}-${sec.id}`,
           });
-        } else if (p === 5) {
+        } else if (p === 4) {
+          // Activity Slot
+          const act = activityList[(secIdx + dayIdx) % activityList.length];
           entries.push({
             id: `gen-${sec.id}-${day.toLowerCase()}-${p}`,
             day,
             period: p,
             sectionId: sec.id,
-            subjectId: 'act-sports',
-            facultyId: undefined, // Non-faculty activity leaves faculty FREE
+            subjectId: act.id,
+            facultyId: undefined,
             roomId: defaultRoom,
             isLab: false,
           });
         } else {
-          const subjId = p % 2 === 0 ? 'subj-math3' : 'subj-ds';
-          const facId = p % 2 === 0 ? mathFac : dsFac;
+          // Unique Theory Slot
+          const subjIdx = (secIdx * 2 + dayIdx * 3 + p) % rotatedTheory.length;
+          const subj = rotatedTheory[subjIdx];
+
+          let availFac = faculty.find(f =>
+            (f.subjectsExpertise.includes(subj.id) || f.subjectsExpertise.includes(subj.code) || f.homeDepartmentId === sec.departmentId) &&
+            !busyFaculty.has(`${day}-${p}-${f.id}`)
+          );
+
+          if (!availFac) {
+            availFac = faculty.find(f => !busyFaculty.has(`${day}-${p}-${f.id}`));
+          }
+
+          const facId = availFac?.id;
+          if (facId) busyFaculty.add(`${day}-${p}-${facId}`);
+
           entries.push({
             id: `gen-${sec.id}-${day.toLowerCase()}-${p}`,
             day,
             period: p,
             sectionId: sec.id,
-            subjectId: subjId,
+            subjectId: subj.id,
             facultyId: facId,
             roomId: defaultRoom,
             isLab: false,

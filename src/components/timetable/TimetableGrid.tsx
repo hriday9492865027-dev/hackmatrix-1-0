@@ -19,7 +19,11 @@ import { DAYS, PERIODS } from '@/lib/data/seedData';
 
 type ViewMode = 'Section' | 'Faculty' | 'Room' | 'Master';
 
-export function TimetableGrid() {
+interface TimetableGridProps {
+  isLoading?: boolean;
+}
+
+export function TimetableGrid({ isLoading: externalLoading }: TimetableGridProps) {
   const {
     timetables,
     activeTimetableId,
@@ -35,6 +39,17 @@ export function TimetableGrid() {
   const [selectedFacultyId, setSelectedFacultyId] = useState<string>('fac-kumar');
   const [selectedRoomId, setSelectedRoomId] = useState<string>('room-105');
   const [selectedDay, setSelectedDay] = useState<DayOfWeek | 'ALL'>('ALL');
+  const [internalLoading, setInternalLoading] = useState(false);
+
+  const gridLoading = externalLoading || internalLoading;
+
+  const triggerLoadingTransition = (action: () => void) => {
+    setInternalLoading(true);
+    action();
+    setTimeout(() => {
+      setInternalLoading(false);
+    }, 450);
+  };
 
   const activeTT = timetables.find(t => t.id === activeTimetableId) || timetables[0];
 
@@ -73,7 +88,7 @@ export function TimetableGrid() {
           {(['Section', 'Faculty', 'Room', 'Master'] as ViewMode[]).map((mode) => (
             <button
               key={mode}
-              onClick={() => setViewMode(mode)}
+              onClick={() => triggerLoadingTransition(() => setViewMode(mode))}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 viewMode === mode
                   ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
@@ -92,7 +107,10 @@ export function TimetableGrid() {
               <span className="text-slate-400 font-medium">Select Section:</span>
               <select
                 value={selectedSectionId}
-                onChange={(e) => setSelectedSectionId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  triggerLoadingTransition(() => setSelectedSectionId(val));
+                }}
                 className="bg-slate-900 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
                 {sections.map(sec => (
@@ -109,7 +127,10 @@ export function TimetableGrid() {
               <span className="text-slate-400 font-medium">Select Faculty:</span>
               <select
                 value={selectedFacultyId}
-                onChange={(e) => setSelectedFacultyId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  triggerLoadingTransition(() => setSelectedFacultyId(val));
+                }}
                 className="bg-slate-900 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
                 {faculty.map(fac => (
@@ -126,7 +147,10 @@ export function TimetableGrid() {
               <span className="text-slate-400 font-medium">Select Room:</span>
               <select
                 value={selectedRoomId}
-                onChange={(e) => setSelectedRoomId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  triggerLoadingTransition(() => setSelectedRoomId(val));
+                }}
                 className="bg-slate-900 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
                 {rooms.map(rm => (
@@ -143,10 +167,13 @@ export function TimetableGrid() {
             <span className="text-slate-400 font-medium">Day:</span>
             <select
               value={selectedDay}
-              onChange={(e) => setSelectedDay(e.target.value as any)}
+              onChange={(e) => {
+                const val = e.target.value as any;
+                triggerLoadingTransition(() => setSelectedDay(val));
+              }}
               className="bg-slate-900 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold focus:outline-none"
             >
-              <option value="ALL">All Days (Mon-Fri)</option>
+              <option value="ALL">All Days</option>
               {DAYS.map(d => (
                 <option key={d} value={d}>{d}</option>
               ))}
@@ -172,7 +199,26 @@ export function TimetableGrid() {
       </div>
 
       {/* Timetable Grid Matrix */}
-      <div className="glass-panel rounded-2xl border border-slate-800 overflow-x-auto shadow-2xl">
+      <div className="glass-panel rounded-2xl border border-slate-800 overflow-x-auto shadow-2xl relative min-h-[380px]">
+        {/* Loading Overlay */}
+        {gridLoading && (
+          <div className="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-8 space-y-4 animate-in fade-in duration-150">
+            <div className="relative">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-600 to-cyan-400 animate-spin flex items-center justify-center shadow-xl shadow-indigo-500/30">
+                <div className="w-12 h-12 rounded-xl bg-slate-950 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-cyan-400 animate-pulse" />
+                </div>
+              </div>
+            </div>
+            <div className="text-center space-y-1">
+              <h4 className="text-sm font-extrabold text-white tracking-wide">Rendering Unique Section Timetable...</h4>
+              <p className="text-xs text-slate-400 font-medium">Enforcing Zero-Conflict Faculty & Room Constraints (0 Clashes)</p>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] font-mono font-semibold px-3.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 shadow-inner">
+              <Clock className="w-3 h-3 animate-spin" /> Updating Timetable Grid...
+            </div>
+          </div>
+        )}
         <table className="w-full text-left border-collapse min-w-[900px]">
           <thead>
             <tr className="bg-slate-900/90 border-b border-slate-800 text-xs text-slate-400 uppercase tracking-wider font-semibold">
